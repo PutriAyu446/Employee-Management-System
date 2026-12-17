@@ -31,8 +31,7 @@ public class DeliverableServlet extends HttpServlet {
     private boolean isFreelanceDeveloper(HttpServletRequest req) {
         HttpSession session = req.getSession(false);
         if (session == null) return false;
-        Object roleObj = session.getAttribute(LoginServlet.ATTR_ROLE);
-        return roleObj != null && "FREELANCE_DEVELOPER".equalsIgnoreCase(roleObj.toString().trim());
+        return Roles.hasRole(session, "FREELANCE_DEVELOPER");
     }
 
     /** Ambil emp_id milik freelance developer yang sedang login. */

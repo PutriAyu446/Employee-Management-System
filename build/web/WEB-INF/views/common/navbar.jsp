@@ -26,6 +26,10 @@
                         <a class="nav-link ${param.active eq 'dashboard' ? 'active' : ''}"
                            href="${ctx}/dashboard">Dashboard</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link ${param.active eq 'employee' ? 'active' : ''}"
+                           href="${ctx}/employee">Employees</a>
+                    </li>
                     <%-- Add more links here as you build more pages, e.g. Employees, Payroll --%>
                 </ul>
 

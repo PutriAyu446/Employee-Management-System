@@ -19,6 +19,14 @@ public class Developer extends Employee implements PaidLeavable {
         this.leaveQuota = leaveQuota;
     }
 
+    public String getProgrammingLanguage() {
+        return programmingLanguage;
+    }
+
+    public int getLeaveQuota() {
+        return leaveQuota;
+    }
+
     @Override
     public void performDailyTask() {
         System.out.println("Developer " + name + " sedang menulis program aplikasi");

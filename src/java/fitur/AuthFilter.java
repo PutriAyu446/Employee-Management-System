@@ -18,7 +18,13 @@ import java.util.Set;
  */
 @WebFilter(filterName = "AuthFilter", urlPatterns = {"/*"})
 public class AuthFilter implements Filter {
+
+    /**
+     * TEMPORARY: set to true to skip login entirely (everyone is treated as the ADMIN).
+     * MUST be false before the app is used by anyone else or deployed anywhere.
+     */
     private static final boolean DISABLE_LOGIN = true;
+
     /** Reachable without logging in. */
     private static final Set<String> PUBLIC_PATHS = Set.of("/login", "/logout");
     /** Static resources (css/js/images) you may add later under web/assets/. */
@@ -45,13 +51,12 @@ public class AuthFilter implements Filter {
         }
 
         if (DISABLE_LOGIN && !isLoggedIn(request)) {
-            HttpSession guest = request.getSession(true);
-            guest.setAttribute(LoginServlet.ATTR_USER_ID, 0);
-            guest.setAttribute(LoginServlet.ATTR_USERNAME, "guest");
-            guest.setAttribute(LoginServlet.ATTR_FULL_NAME, "Guest");
-            guest.setAttribute(LoginServlet.ATTR_ROLE, "GUEST");
+            HttpSession tempAdmin = request.getSession(true);
+            tempAdmin.setAttribute(LoginServlet.ATTR_USER_ID, 0);
+            tempAdmin.setAttribute(LoginServlet.ATTR_USERNAME, "admin");
+            tempAdmin.setAttribute(LoginServlet.ATTR_FULL_NAME, "Admin");
+            tempAdmin.setAttribute(LoginServlet.ATTR_ROLE, "ADMIN");
         }
-
 
         if (isPublic(path)) {
             chain.doFilter(request, response);
@@ -86,3 +91,4 @@ public class AuthFilter implements Filter {
         return false;
     }
 }
+ 

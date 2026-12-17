@@ -25,4 +25,24 @@ public final class Html {
         }
         return sb.toString();
     }
+
+    /** Formats a number like 8.000.000,00 (Indonesian style). */
+    public static String money(double value) {
+        return String.format(java.util.Locale.forLanguageTag("id-ID"), "%,.2f", value);
+    }
+
+    /** Display label for a role constant such as FREELANCE_DEVELOPER. */
+    public static String roleLabel(String role) {
+        if (role == null) {
+            return "";
+        }
+        switch (role) {
+            case "ACCOUNTANT": return "Akuntan";
+            case "PROJECT_MANAGER": return "Project Manager";
+            case "DEVELOPER": return "Developer";
+            case "FREELANCE_DEVELOPER": return "Freelance Developer";
+            case "FREELANCE_PROJECT_MANAGER": return "Freelance Project Manager";
+            default: return role;
+        }
+    }
 }

@@ -6,7 +6,7 @@
 <%
     Project project = (Project) request.getAttribute("project");
     List<ProjectAssignment> assignments = (List<ProjectAssignment>) request.getAttribute("assignments");
-    List> availableEmployees = (List>) request.getAttribute("availableEmployees");
+    List<Map<String, String>> availableEmployees = (List<Map<String, String>>) request.getAttribute("availableEmployees");
     String msg = request.getParameter("msg");
 %>
 <!DOCTYPE html>

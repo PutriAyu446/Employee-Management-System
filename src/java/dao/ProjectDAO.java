@@ -14,7 +14,9 @@ public class ProjectDAO {
 
     // 1. Ambil semua proyek beserta jumlah karyawan yang di-assign
     public List<Project> findAll() throws SQLException {
-        String sql = "SELECT p.*, COUNT(pa.assignment_id) AS member_count " +
+        String sql = "SELECT p.project_id, p.name AS project_name, p.description, p.start_date, " +
+                     "p.deadline AS end_date, p.budget, p.status, " +
+                     "COUNT(pa.assignment_id) AS member_count " +
                      "FROM projects p " +
                      "LEFT JOIN project_assignments pa ON p.project_id = pa.project_id " +
                      "GROUP BY p.project_id " +
@@ -34,7 +36,8 @@ public class ProjectDAO {
 
     // 2. Cari satu proyek berdasarkan ID
     public Project findById(int projectId) throws SQLException {
-        String sql = "SELECT * FROM projects WHERE project_id = ?";
+        String sql = "SELECT project_id, name AS project_name, description, start_date, " +
+                     "deadline AS end_date, budget, status FROM projects WHERE project_id = ?";
         try (Connection con = Db.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, projectId);
@@ -49,7 +52,7 @@ public class ProjectDAO {
 
     // 3. Tambah proyek baru (Create)
     public boolean insert(Project p) throws SQLException {
-        String sql = "INSERT INTO projects (project_name, description, start_date, end_date, budget, status) " +
+        String sql = "INSERT INTO projects (name, description, start_date, deadline, budget, status) " +
                      "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection con = Db.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -65,8 +68,8 @@ public class ProjectDAO {
 
     // 4. Update data proyek (Update)
     public boolean update(Project p) throws SQLException {
-        String sql = "UPDATE projects SET project_name = ?, description = ?, start_date = ?, " +
-                     "end_date = ?, budget = ?, status = ? WHERE project_id = ?";
+        String sql = "UPDATE projects SET name = ?, description = ?, start_date = ?, " +
+                     "deadline = ?, budget = ?, status = ? WHERE project_id = ?";
         try (Connection con = Db.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, p.getProjectName());
@@ -92,12 +95,12 @@ public class ProjectDAO {
 
     // 6. Ambil daftar karyawan yang sudah di-assign ke suatu proyek
     public List<ProjectAssignment> findAssignmentsByProject(int projectId) throws SQLException {
-        String sql = "SELECT pa.assignment_id, pa.project_id, pa.emp_id, e.name AS emp_name, " +
-                     "e.role AS emp_role, pa.assigned_role, pa.assigned_date " +
+        String sql = "SELECT pa.assignment_id, pa.project_id, pa.assigned_to AS emp_id, e.name AS emp_name, " +
+                     "e.role AS emp_role, pa.assigned_role, pa.assigned_at AS assigned_date " +
                      "FROM project_assignments pa " +
-                     "JOIN employees e ON pa.emp_id = e.emp_id " +
+                     "JOIN employees e ON pa.assigned_to = e.emp_id " +
                      "WHERE pa.project_id = ? " +
-                     "ORDER BY pa.assigned_date DESC, e.name ASC";
+                     "ORDER BY pa.assigned_at DESC, e.name ASC";
         List<ProjectAssignment> list = new ArrayList<>();
         try (Connection con = Db.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -122,7 +125,7 @@ public class ProjectDAO {
     // 7. Ambil daftar karyawan yang BELUM di-assign ke proyek tersebut (untuk dropdown)
     public List<Map<String, String>> findAvailableEmployees(int projectId) throws SQLException {
         String sql = "SELECT emp_id, name, role FROM employees " +
-                     "WHERE emp_id NOT IN (SELECT emp_id FROM project_assignments WHERE project_id = ?) " +
+                     "WHERE emp_id NOT IN (SELECT assigned_to FROM project_assignments WHERE project_id = ?) " +
                      "ORDER BY name ASC";
         List<Map<String, String>> list = new ArrayList<>();
         try (Connection con = Db.getConnection();
@@ -143,7 +146,7 @@ public class ProjectDAO {
 
     // 8. Assign karyawan ke proyek
     public boolean assignEmployee(int projectId, String empId, String assignedRole) throws SQLException {
-        String sql = "INSERT INTO project_assignments (project_id, emp_id, assigned_role) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO project_assignments (project_id, assigned_to, assigned_role) VALUES (?, ?, ?)";
         try (Connection con = Db.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, projectId);
